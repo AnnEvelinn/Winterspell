@@ -5331,7 +5331,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 10
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 9101278813714116849, guid: fdc0a7f3b25723a409d8ce893e6fe964, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5352,7 +5352,7 @@ Transform:
   m_GameObject: {fileID: 1006251611}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.021, y: 0.927, z: 0}
+  m_LocalPosition: {x: 0.233, y: 1.365, z: 0}
   m_LocalScale: {x: 0.15, y: 0.15, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5392,8 +5392,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.62325954, y: -0.02010544}
-  m_Size: {x: 3.9534798, y: 6.91021}
+  m_Offset: {x: 0.37980556, y: 0.077276625}
+  m_Size: {x: 2.9796607, y: 6.3259187}
   m_Direction: 0
 --- !u!50 &1006251615
 Rigidbody2D:
@@ -5435,7 +5435,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   playerRb: {fileID: 1006251615}
-  speed: 1
+  speed: 10
   input: 0
 --- !u!1 &1048540961
 GameObject:

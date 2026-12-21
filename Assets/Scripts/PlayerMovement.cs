@@ -28,6 +28,9 @@ public class PlayerMovement : MonoBehaviour
     private int jumpsRemaining;
     private bool facingRight = true;
 
+    private float jumpBufferTimer;
+    private const float jumpBufferTime = 0.12f;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -39,11 +42,21 @@ public class PlayerMovement : MonoBehaviour
         moveX = Input.GetAxisRaw("Horizontal");
         moveY = Input.GetAxisRaw("Vertical");
 
-        // Refill jumps ONLY when landing (going from air to ground)
+        // Buffer jump input briefly so fast/low-FPS presses aren't dropped
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
+        {
+            jumpBufferTimer = jumpBufferTime;
+        }
+        else
+        {
+            jumpBufferTimer -= Time.deltaTime;
+        }
+
+        // Ground check + reliable refill (not blocked by tiny upward bounce)
         bool wasGrounded = isGrounded;
         isGrounded = groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer);
 
-        if (isGrounded && !wasGrounded && rb.linearVelocity.y <= 0.1f)
+        if (isGrounded && (!wasGrounded || rb.linearVelocity.y <= 0.05f))
         {
             jumpsRemaining = maxJumps;
         }
@@ -53,15 +66,17 @@ public class PlayerMovement : MonoBehaviour
             Vector2 dir = facingRight ? Vector2.right : Vector2.left;
             isTouchingWall = Physics2D.Raycast(wallCheck.position, dir, wallCheckDistance, wallLayer);
         }
-
-        // Strict jump limit: stops jumping once jumpsRemaining hits 0
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
+        else
         {
-            if (jumpsRemaining > 0)
-            {
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-                jumpsRemaining--;
-            }
+            isTouchingWall = false;
+        }
+
+        // Execute jump if buffered and jumps remain
+        if (jumpBufferTimer > 0f && jumpsRemaining > 0)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            jumpsRemaining--;
+            jumpBufferTimer = 0f;
         }
 
         FlipSprite();
@@ -71,7 +86,8 @@ public class PlayerMovement : MonoBehaviour
     {
         float targetY = rb.linearVelocity.y;
 
-        if (!isGrounded && isTouchingWall)
+        // Only apply wall slide/climb if NOT actively rising from a jump
+        if (!isGrounded && isTouchingWall && rb.linearVelocity.y <= 0.05f)
         {
             if (moveY > 0.01f)
             {

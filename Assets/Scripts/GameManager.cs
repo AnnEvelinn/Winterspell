@@ -11,12 +11,17 @@ public class GameManager : MonoBehaviour
     private bool gameOver = false;
 
     [Header("UI")]
-    public TMP_Text scoreText;     // e.g. "Collected: 0 / 5"
-    public GameObject winPanel;    // Panel or Text saying "YOU WIN!"
-    public GameObject diedPanel;   // Panel or Text saying "YOU DIED"
+    public TMP_Text scoreText;     // e.g. "0 / 5"
+    public GameObject winPanel;    // Panel saying "YOU WIN!"
+    public GameObject diedPanel;   // Panel saying "YOU DIED!"
 
     void Awake()
     {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         instance = this;
     }
 
@@ -24,6 +29,7 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         UpdateUI();
+
         if (winPanel != null) winPanel.SetActive(false);
         if (diedPanel != null) diedPanel.SetActive(false);
     }
@@ -37,10 +43,25 @@ public class GameManager : MonoBehaviour
 
         if (collected >= totalToWin)
         {
-            gameOver = true;
-            if (winPanel != null) winPanel.SetActive(true);
-            Time.timeScale = 0f; // Pause game
+            WinGame();
         }
+    }
+
+    public void WinGame()
+    {
+        if (gameOver) return;
+
+        gameOver = true;
+
+        if (diedPanel != null) diedPanel.SetActive(false);
+
+        if (winPanel != null)
+        {
+            winPanel.transform.SetAsLastSibling();
+            winPanel.SetActive(true);
+        }
+
+        Time.timeScale = 0f; // Pause game
     }
 
     public void PlayerDied()
@@ -48,7 +69,15 @@ public class GameManager : MonoBehaviour
         if (gameOver) return;
 
         gameOver = true;
-        if (diedPanel != null) diedPanel.SetActive(true);
+
+        if (winPanel != null) winPanel.SetActive(false);
+
+        if (diedPanel != null)
+        {
+            diedPanel.transform.SetAsLastSibling();
+            diedPanel.SetActive(true);
+        }
+
         Time.timeScale = 0f; // Pause game
     }
 

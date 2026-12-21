@@ -5,8 +5,8 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed = 6f;
-    public float jumpForce = 12f;
-    public int maxJumps = 2;
+    public float jumpForce = 10f;
+    public int maxJumps = 3; // 1 ground jump + 2 mid-air jumps
 
     [Header("Ground Check")]
     public Transform groundCheck;
@@ -39,7 +39,7 @@ public class PlayerMovement : MonoBehaviour
         moveX = Input.GetAxisRaw("Horizontal");
         moveY = Input.GetAxisRaw("Vertical");
 
-        // Track landing transition so jumps only refill when touching ground after being airborne
+        // Refill jumps ONLY when landing (going from air to ground)
         bool wasGrounded = isGrounded;
         isGrounded = groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer);
 
@@ -54,7 +54,7 @@ public class PlayerMovement : MonoBehaviour
             isTouchingWall = Physics2D.Raycast(wallCheck.position, dir, wallCheckDistance, wallLayer);
         }
 
-        // Jump (works while moving left/right and allows double jump in mid-air)
+        // Strict jump limit: stops jumping once jumpsRemaining hits 0
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
         {
             if (jumpsRemaining > 0)

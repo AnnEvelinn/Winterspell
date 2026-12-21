@@ -6,7 +6,15 @@ public class Collectible : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            GameManager.instance.AddCollectible();
+            if (GameManager.instance != null)
+            {
+                GameManager.instance.AddCollectible();
+            }
+            else
+            {
+                Debug.LogWarning("GameManager is missing from the Scene!");
+            }
+
             Destroy(gameObject);
         }
     }
